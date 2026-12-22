@@ -19,19 +19,16 @@ def find_similar_pairs(
     pairs: list[SimilarPair] = []
     for start in range(0, n, block_size):
         end = min(start + block_size, n)
-        block = matrix[start:end] @ matrix.T
-        rows, cols = np.where(block >= similarity_threshold)
+        block = matrix[start:end] @ matrix[start:].T
+        rows, cols = np.where(np.triu(block >= similarity_threshold, k=1))
         for r, c in zip(rows, cols):
-            global_r = start + int(r)
-            global_c = int(c)
-            if global_r < global_c:
-                pairs.append(
-                    SimilarPair(
-                        similarity=float(block[r, c]),
-                        unit_id_a=unit_ids[global_r],
-                        unit_id_b=unit_ids[global_c],
-                    )
+            pairs.append(
+                SimilarPair(
+                    similarity=float(block[r, c]),
+                    unit_id_a=unit_ids[start + int(r)],
+                    unit_id_b=unit_ids[start + int(c)],
                 )
+            )
 
     pairs.sort(key=lambda p: p.similarity, reverse=True)
     return pairs
