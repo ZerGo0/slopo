@@ -20,8 +20,10 @@ def find_similar_pairs(
     for start in range(0, n, block_size):
         end = min(start + block_size, n)
         block = matrix[start:end] @ matrix[start:].T
-        rows, cols = np.where(np.triu(block >= similarity_threshold, k=1))
-        for r, c in zip(rows, cols):
+        matches = np.flatnonzero(block >= similarity_threshold)
+        rows, cols = np.divmod(matches, block.shape[1])
+        later = cols > rows
+        for r, c in zip(rows[later], cols[later]):
             pairs.append(
                 SimilarPair(
                     similarity=float(block[r, c]),
